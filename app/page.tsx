@@ -3,9 +3,11 @@ import path from 'path'
 import AirspaceCard from '@/components/AirspaceCard'
 import NoticeCard from '@/components/NoticeCard'
 
-export const metadata = {
-  title: 'NoFly Regions — Aviation Risk & Airspace Closure Tracker',
-  description: 'Track airspace closures, high-risk zones, and aviation NOTAMs by conflict zone. Ukraine, Russia, Gaza, Yemen, Sudan, and more.',
+import type { Metadata } from 'next'
+export const metadata: Metadata = {
+  title: 'No-Fly Regions | Real-Time Conflict Intelligence',
+  description: 'Tracking active no-fly zones, airspace restrictions, and aviation safety warnings in conflict-affected areas worldwide',
+  keywords: 'no-fly zone, airspace restrictions, conflict airspace, aviation safety, flight ban, airspace closure',
 }
 
 export default function HomePage() {

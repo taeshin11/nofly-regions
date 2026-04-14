@@ -7,8 +7,29 @@ import VisitorCounter from '@/components/VisitorCounter'
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "NoFly Regions — Aviation Risk & Airspace Closure Tracker",
-  description: "Track aviation risk zones, airspace closures, and flight restrictions by conflict zone. ICAO, EASA, and FAA notices.",
+  title: {
+    default: 'No-Fly Regions | Real-Time Intelligence',
+    template: '%s | No-Fly Regions'
+  },
+  description: 'Tracking active no-fly zones, airspace restrictions, and aviation safety warnings in conflict-affected areas worldwide',
+  keywords: 'no-fly zone, airspace restrictions, conflict airspace, aviation safety, flight ban, airspace closure',
+  openGraph: {
+    type: 'website',
+    siteName: 'No-Fly Regions',
+    title: 'No-Fly Regions | Real-Time Intelligence',
+    description: 'Tracking active no-fly zones, airspace restrictions, and aviation safety warnings in conflict-affected areas worldwide',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'No-Fly Regions',
+    description: 'Tracking active no-fly zones, airspace restrictions, and aviation safety warnings in conflict-affected areas worldwide',
+  },
+  verification: {
+    google: 'add-your-google-site-verification-here',
+  },
+  other: {
+    'google-adsense-account': 'ca-pub-add-your-publisher-id-here',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -35,13 +56,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main className="flex-1 w-full">{children}</main>
         <footer className="bg-slate-900 text-slate-400 border-t border-slate-800 mt-auto">
-          <div className="max-w-7xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <span className="text-white font-semibold">NoFly Regions</span>
-              <span className="text-slate-600">·</span>
-              <span className="text-xs">For informational purposes only. Always consult official NOTAMs.</span>
+          <div className="max-w-7xl mx-auto px-4 py-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm border-t border-slate-700 pt-6 mb-4 mt-4">
+              <a href="/about" className="hover:text-white transition-colors">About Us</a>
+              <a href="/faq" className="hover:text-white transition-colors">How to Use &amp; FAQ</a>
+              <a href="/privacy" className="hover:text-white transition-colors">Privacy Policy</a>
+              <a href="/terms" className="hover:text-white transition-colors">Terms of Service</a>
             </div>
-            <VisitorCounter />
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <span className="text-white font-semibold">NoFly Regions</span>
+                <span className="text-slate-600">·</span>
+                <span className="text-xs">For informational purposes only. Always consult official NOTAMs.</span>
+              </div>
+              <VisitorCounter />
+            </div>
           </div>
         </footer>
       </body>
