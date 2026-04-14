@@ -9,43 +9,52 @@ interface Airspace {
   official_source: string; source_url: string; last_updated: string
 }
 
-const riskColors = {
-  'closed': { border: 'border-red-700', badge: 'bg-red-700 text-white', bg: 'bg-red-950/20' },
-  'high-risk': { border: 'border-orange-700', badge: 'bg-orange-700 text-white', bg: 'bg-orange-950/20' },
-  'elevated': { border: 'border-yellow-700', badge: 'bg-yellow-700 text-black', bg: 'bg-yellow-950/20' },
-  'open': { border: 'border-green-700', badge: 'bg-green-700 text-white', bg: 'bg-green-950/20' },
+const riskTopColor: Record<string, string> = {
+  'closed': 'bg-red-500',
+  'high-risk': 'bg-orange-500',
+  'elevated': 'bg-yellow-400',
+  'open': 'bg-green-400',
 }
 
-export default function AirspaceCard({ airspace }: { airspace: Airspace }) {
-  const colors = riskColors[airspace.risk_level]
+const riskBadgeColors: Record<string, string> = {
+  'closed': 'bg-red-500/10 text-red-600 ring-1 ring-inset ring-red-500/20',
+  'high-risk': 'bg-orange-500/10 text-orange-600 ring-1 ring-inset ring-orange-500/20',
+  'elevated': 'bg-yellow-500/10 text-yellow-700 ring-1 ring-inset ring-yellow-500/20',
+  'open': 'bg-green-500/10 text-green-600 ring-1 ring-inset ring-green-500/20',
+}
+
+function RiskBadge({ level }: { level: string }) {
   return (
-    <div className={`rounded-lg border ${colors.border} ${colors.bg} p-4`}>
-      <div className="flex items-start justify-between gap-2 mb-2">
-        <div className="flex items-center gap-2">
-          <span className="text-3xl">{airspace.flag}</span>
-          <div>
-            <h3 className="font-bold text-white">{airspace.name}</h3>
-            <p className="text-xs text-gray-400">{airspace.conflict_link}</p>
+    <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase whitespace-nowrap ${riskBadgeColors[level] || riskBadgeColors['open']}`}>
+      {level}
+    </span>
+  )
+}
+
+export default function AirspaceCard({ country }: { country: Airspace }) {
+  return (
+    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden group">
+      <div className={`h-1.5 ${riskTopColor[country.risk_level]}`}></div>
+      <div className="p-5">
+        <div className="flex items-start justify-between mb-3">
+          <div className="flex items-center gap-3">
+            <span className="text-3xl">{country.flag}</span>
+            <div>
+              <h3 className="font-bold text-slate-900 group-hover:text-sky-600 transition-colors">{country.name}</h3>
+              <span className="text-xs text-slate-500">{country.iso}</span>
+            </div>
           </div>
+          <RiskBadge level={country.risk_level} />
         </div>
-        <span className={`text-xs px-2 py-0.5 rounded-full font-bold uppercase ${colors.badge} whitespace-nowrap`}>
-          {airspace.risk_level}
-        </span>
+        <p className="text-slate-600 text-sm leading-relaxed mb-4 line-clamp-2">{country.description}</p>
+        {country.closure_status !== 'open' && (
+          <div className="bg-red-50 border border-red-100 rounded-lg px-3 py-2 text-xs text-red-700 mb-3">
+            ✈ {country.closure_status === 'closed' ? 'AIRSPACE CLOSED' : 'PARTIAL RESTRICTIONS'}
+            {country.closed_since && ` since ${country.closed_since}`}
+          </div>
+        )}
+        <Link href={`/countries/${country.iso}`} className="text-xs text-sky-600 font-semibold hover:underline">View details →</Link>
       </div>
-
-      <p className="text-xs text-gray-300 mb-2 line-clamp-2">{airspace.description}</p>
-
-      <div className="flex items-center justify-between mt-2">
-        <div className="flex items-center gap-2 text-xs">
-          <span className={`px-2 py-0.5 rounded ${airspace.closure_status === 'closed' ? 'bg-red-900 text-red-200' : airspace.closure_status === 'partial' ? 'bg-orange-900 text-orange-200' : 'bg-green-900 text-green-200'}`}>
-            {airspace.closure_status}
-          </span>
-          {airspace.closed_since && <span className="text-gray-500">since {airspace.closed_since}</span>}
-        </div>
-        <Link href={`/countries/${airspace.iso}`} className="text-xs text-blue-400 hover:underline">Details →</Link>
-      </div>
-
-      <p className="text-xs text-gray-600 mt-1">Updated: {airspace.last_updated}</p>
     </div>
   )
 }

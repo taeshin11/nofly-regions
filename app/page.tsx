@@ -17,63 +17,77 @@ export default function HomePage() {
   const elevated = airspace.filter((a: any) => a.risk_level === 'elevated')
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold text-white mb-1">NoFly Regions</h1>
-        <p className="text-gray-400">Aviation risk zones, airspace closures, and flight restrictions by conflict zone. Updated 2026-04-14.</p>
-      </div>
-
-      <div className="bg-yellow-950/30 border border-yellow-800 rounded-lg p-3">
-        <p className="text-yellow-200 text-sm">⚠️ This site is for informational purposes only. Always consult official NOTAMs, EASA/FAA advisories, and your airline before flight planning.</p>
-      </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {[
-          { label: 'Closed', value: closed.length, color: 'text-red-400' },
-          { label: 'High Risk', value: highRisk.length, color: 'text-orange-400' },
-          { label: 'Elevated', value: elevated.length, color: 'text-yellow-400' },
-          { label: 'Total Tracked', value: airspace.length, color: 'text-blue-400' },
-        ].map(s => (
-          <div key={s.label} className="bg-gray-900 rounded-lg p-4">
-            <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">{s.label}</p>
-            <p className={`text-3xl font-black ${s.color}`}>{s.value}</p>
+    <div>
+      {/* Hero */}
+      <section className="bg-gradient-to-br from-slate-900 via-slate-800 to-zinc-900 text-white py-12 px-4">
+        <div className="max-w-7xl mx-auto">
+          <p className="text-sky-400 text-xs font-bold uppercase tracking-widest mb-3">✈ Aviation Risk Intelligence</p>
+          <div className="flex flex-col lg:flex-row lg:items-end gap-8">
+            <div>
+              <h1 className="text-4xl font-extrabold mb-4">NoFly Regions</h1>
+              <p className="text-slate-300 text-lg max-w-2xl">Airspace closures and high-risk zones caused by active conflicts.</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <div className="bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-center">
+                <div className="text-3xl font-black text-red-400">{closed.length}</div>
+                <div className="text-xs text-slate-400 mt-1">Closed Airspaces</div>
+              </div>
+              <div className="bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-center">
+                <div className="text-3xl font-black text-orange-400">{highRisk.length}</div>
+                <div className="text-xs text-slate-400 mt-1">High-Risk</div>
+              </div>
+              <div className="bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-center">
+                <div className="text-3xl font-black text-sky-400">{notices.length}</div>
+                <div className="text-xs text-slate-400 mt-1">Recent Notices</div>
+              </div>
+            </div>
           </div>
-        ))}
-      </div>
+        </div>
+      </section>
 
-      {closed.length > 0 && (
+      <div className="max-w-7xl mx-auto px-4 py-8 space-y-10">
+        {/* Warning banner */}
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
+          <span className="text-amber-500 text-lg flex-shrink-0">⚠️</span>
+          <p className="text-amber-800 text-sm">This site is for informational purposes only. Always consult official NOTAMs, EASA/FAA advisories, and your airline before flight planning.</p>
+        </div>
+
+        {closed.length > 0 && (
+          <div>
+            <h2 className="text-xl font-bold text-slate-900 mb-1">Closed Airspaces</h2>
+            <p className="text-slate-500 text-sm mb-4">{closed.length} regions with complete or near-complete commercial flight bans</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {closed.map((a: any) => <AirspaceCard key={a.iso} country={a} />)}
+            </div>
+          </div>
+        )}
+
+        {highRisk.length > 0 && (
+          <div>
+            <h2 className="text-xl font-bold text-slate-900 mb-1">High Risk Zones</h2>
+            <p className="text-slate-500 text-sm mb-4">{highRisk.length} regions with active advisories and significant flight suspensions</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {highRisk.map((a: any) => <AirspaceCard key={a.iso} country={a} />)}
+            </div>
+          </div>
+        )}
+
+        {elevated.length > 0 && (
+          <div>
+            <h2 className="text-xl font-bold text-slate-900 mb-1">Elevated Risk</h2>
+            <p className="text-slate-500 text-sm mb-4">{elevated.length} regions with caution advisories and partial restrictions</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {elevated.map((a: any) => <AirspaceCard key={a.iso} country={a} />)}
+            </div>
+          </div>
+        )}
+
         <div>
-          <h2 className="text-xl font-bold text-red-400 mb-3">Closed Airspaces</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {closed.map((a: any) => <AirspaceCard key={a.iso} airspace={a} />)}
+          <h2 className="text-xl font-bold text-slate-900 mb-1">Recent Aviation Notices</h2>
+          <p className="text-slate-500 text-sm mb-4">Latest NOTAM and advisory updates from ICAO, EASA, and FAA</p>
+          <div className="space-y-3">
+            {notices.slice(0, 6).map((n: any) => <NoticeCard key={n.id} notice={n} />)}
           </div>
-        </div>
-      )}
-
-      {highRisk.length > 0 && (
-        <div>
-          <h2 className="text-xl font-bold text-orange-400 mb-3">High Risk</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {highRisk.map((a: any) => <AirspaceCard key={a.iso} airspace={a} />)}
-          </div>
-        </div>
-      )}
-
-      {elevated.length > 0 && (
-        <div>
-          <h2 className="text-xl font-bold text-yellow-400 mb-3">Elevated Risk</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {elevated.map((a: any) => <AirspaceCard key={a.iso} airspace={a} />)}
-          </div>
-        </div>
-      )}
-
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold text-white">Recent Aviation Notices</h2>
-        </div>
-        <div className="space-y-3">
-          {notices.slice(0, 6).map((n: any) => <NoticeCard key={n.id} notice={n} />)}
         </div>
       </div>
     </div>
