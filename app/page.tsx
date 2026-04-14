@@ -1,65 +1,81 @@
-import Image from "next/image";
+import fs from 'fs'
+import path from 'path'
+import AirspaceCard from '@/components/AirspaceCard'
+import NoticeCard from '@/components/NoticeCard'
 
-export default function Home() {
+export const metadata = {
+  title: 'NoFly Regions — Aviation Risk & Airspace Closure Tracker',
+  description: 'Track airspace closures, high-risk zones, and aviation NOTAMs by conflict zone. Ukraine, Russia, Gaza, Yemen, Sudan, and more.',
+}
+
+export default function HomePage() {
+  const airspace = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/data/airspace.json'), 'utf8'))
+  const notices = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/data/notices.json'), 'utf8'))
+
+  const closed = airspace.filter((a: any) => a.risk_level === 'closed')
+  const highRisk = airspace.filter((a: any) => a.risk_level === 'high-risk')
+  const elevated = airspace.filter((a: any) => a.risk_level === 'elevated')
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-3xl font-bold text-white mb-1">NoFly Regions</h1>
+        <p className="text-gray-400">Aviation risk zones, airspace closures, and flight restrictions by conflict zone. Updated 2026-04-14.</p>
+      </div>
+
+      <div className="bg-yellow-950/30 border border-yellow-800 rounded-lg p-3">
+        <p className="text-yellow-200 text-sm">⚠️ This site is for informational purposes only. Always consult official NOTAMs, EASA/FAA advisories, and your airline before flight planning.</p>
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {[
+          { label: 'Closed', value: closed.length, color: 'text-red-400' },
+          { label: 'High Risk', value: highRisk.length, color: 'text-orange-400' },
+          { label: 'Elevated', value: elevated.length, color: 'text-yellow-400' },
+          { label: 'Total Tracked', value: airspace.length, color: 'text-blue-400' },
+        ].map(s => (
+          <div key={s.label} className="bg-gray-900 rounded-lg p-4">
+            <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">{s.label}</p>
+            <p className={`text-3xl font-black ${s.color}`}>{s.value}</p>
+          </div>
+        ))}
+      </div>
+
+      {closed.length > 0 && (
+        <div>
+          <h2 className="text-xl font-bold text-red-400 mb-3">Closed Airspaces</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {closed.map((a: any) => <AirspaceCard key={a.iso} airspace={a} />)}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      )}
+
+      {highRisk.length > 0 && (
+        <div>
+          <h2 className="text-xl font-bold text-orange-400 mb-3">High Risk</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {highRisk.map((a: any) => <AirspaceCard key={a.iso} airspace={a} />)}
+          </div>
         </div>
-      </main>
+      )}
+
+      {elevated.length > 0 && (
+        <div>
+          <h2 className="text-xl font-bold text-yellow-400 mb-3">Elevated Risk</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {elevated.map((a: any) => <AirspaceCard key={a.iso} airspace={a} />)}
+          </div>
+        </div>
+      )}
+
+      <div>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-bold text-white">Recent Aviation Notices</h2>
+        </div>
+        <div className="space-y-3">
+          {notices.slice(0, 6).map((n: any) => <NoticeCard key={n.id} notice={n} />)}
+        </div>
+      </div>
     </div>
-  );
+  )
 }
