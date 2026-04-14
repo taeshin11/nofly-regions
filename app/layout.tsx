@@ -3,6 +3,7 @@ import { Geist } from "next/font/google";
 import "./globals.css";
 import Link from 'next/link'
 import VisitorCounter from '@/components/VisitorCounter'
+import { FeedbackButton } from '@/components/FeedbackButton'
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
@@ -35,6 +36,21 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${geistSans.variable} h-full antialiased`}>
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              "name": "No-Fly Regions",
+              "url": "https://nofly-regions.vercel.app",
+              "description": "Tracking active no-fly zones, airspace restrictions, and aviation safety warnings in conflict-affected areas",
+              "publisher": { "@type": "Organization", "name": "No-Fly Regions", "url": "https://nofly-regions.vercel.app" }
+            })
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col bg-slate-50 text-slate-900">
         <header className="bg-slate-900 text-white sticky top-0 z-50 border-b border-slate-700/50">
           <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
@@ -73,6 +89,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </div>
         </footer>
+        <FeedbackButton siteName="No-Fly Regions" siteUrl="https://nofly-regions.vercel.app" />
       </body>
     </html>
   );
