@@ -3,7 +3,6 @@ import { Geist } from "next/font/google";
 import "./globals.css";
 import Link from 'next/link'
 import VisitorCounter from '@/components/VisitorCounter'
-import { FeedbackButton } from '@/components/FeedbackButton'
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
@@ -35,7 +34,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geistSans.variable} h-full antialiased`}>
+    <html suppressHydrationWarning className={`${geistSans.variable} h-full antialiased`}>
       <head>
         <script
           type="application/ld+json"
@@ -89,7 +88,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </div>
         </footer>
-        <FeedbackButton siteName="No-Fly Regions" siteUrl="https://nofly-regions.vercel.app" />
       </body>
     </html>
   );
